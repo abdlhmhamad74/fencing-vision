@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "disclaimer": "Preliminary EDUCATIONAL criteria. These are NOT official foil rules or referee decisions. Edit the numbers to match your coach's / instructor's reference.",
+  "min_pose_coverage": 0.7,
+  "min_evaluable_fraction": 0.6,
+  "rules": {
+    "lunge": {
+      "source": "MFAD elite (level 3) lunges, n=241, 5th-95th percentile, Kinect skeletons",
+      "criteria": [
+        {
+          "id": "lead_knee",
+          "label": "Front knee flexion",
+          "metric": "lead_knee_min",
+          "unit": "deg",
+          "min": 119.0,
+          "max": 145.4,
+          "low_msg": "Front knee is bent too much (very deep lunge).",
+          "high_msg": "Front knee is not bent enough - sink into the lunge more."
+        },
+        {
+          "id": "rear_knee",
+          "label": "Rear leg extension",
+          "metric": "rear_knee_max",
+          "unit": "deg",
+          "min": 152.4,
+          "max": null,
+          "low_msg": "Rear leg is not fully extended during the lunge."
+        },
+        {
+          "id": "arm",
+          "label": "Weapon-arm extension",
+          "metric": "wpn_elbow_max",
+          "unit": "deg",
+          "min": 122.1,
+          "max": null,
+          "low_msg": "Weapon arm is not fully extended at the end of the lunge."
+        },
+        {
+          "id": "reach",
+          "label": "Foot separation (lunge length)",
+          "metric": "ankle_sep_max",
+          "unit": "torso lengths",
+          "min": 0.63,
+          "max": null,
+          "low_msg": "Lunge length looks short compared with the reference."
+        },
+        {
+          "id": "lean",
+          "label": "Body alignment (torso lean)",
+          "metric": "lean_max",
+          "unit": "deg",
+          "min": null,
+          "max": 23.0,
+          "high_msg": "Body alignment is unstable - torso leans too far."
+        }
+      ]
+    },
+    "advance": {
+      "source": "UNVALIDATED starter values (no dataset used) - please adjust",
+      "criteria": [
+        {
+          "id": "knees",
+          "label": "Knees stay flexed",
+          "metric": "lead_knee_min",
+          "unit": "deg",
+          "min": null,
+          "max": 165.0,
+          "high_msg": "Stance is too upright - keep the knees bent while stepping."
+        },
+        {
+          "id": "lean",
+          "label": "Body alignment (torso lean)",
+          "metric": "lean_max",
+          "unit": "deg",
+          "min": null,
+          "max": 20.0,
+          "high_msg": "Body alignment is unstable - keep the torso upright."
+        }
+      ]
+    },
+    "retreat": {
+      "source": "UNVALIDATED starter values (no dataset used) - please adjust",
+      "criteria": [
+        {
+          "id": "knees",
+          "label": "Knees stay flexed",
+          "metric": "lead_knee_min",
+          "unit": "deg",
+          "min": null,
+          "max": 165.0,
+          "high_msg": "Stance is too upright - keep the knees bent while stepping."
+        },
+        {
+          "id": "lean",
+          "label": "Body alignment (torso lean)",
+          "metric": "lean_max",
+          "unit": "deg",
+          "min": null,
+          "max": 20.0,
+          "high_msg": "Body alignment is unstable - keep the torso upright."
+        }
+      ]
+    }
+  }
+}

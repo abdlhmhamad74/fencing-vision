@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Reference rules - Fencing Vision{% endblock %}
+{% block content %}
+<h1>Reference rules</h1>
+<p class="muted">These ranges decide Correct / Needs Improvement. Lunge ranges were derived from elite fencers in the MFAD dataset; advance and retreat values are unvalidated starter values. They are <strong>not</strong> official foil rules - edit them to match your instructor's reference. Use <code>null</code> for "no limit".</p>
+<form method="post">
+  <textarea name="rules_json" spellcheck="false" aria-label="Reference rules JSON">{{ rules_text }}</textarea>
+  <p class="row" style="margin-top:1rem"><button class="btn" type="submit">Save rules</button><a class="btn ghost" href="{{ url_for('rules') }}">Reset editor</a></p>
+</form>
+{% endblock %}

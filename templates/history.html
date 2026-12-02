@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}History - Fencing Vision{% endblock %}
+{% block content %}
+<h1>History</h1>
+{% if not rows %}
+<div class="panel"><p class="muted" style="margin:0">No analyses yet. <a href="{{ url_for('upload') }}">Analyze your first video</a>.</p></div>
+{% else %}
+<div class="panel" style="overflow-x:auto;padding:.4rem .6rem">
+<table>
+  <thead><tr><th>ID</th><th>Date</th><th>File</th><th>Category</th><th>Movement</th><th>Performance</th><th>Reaction</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.id }}</td><td>{{ r.created_at }}</td><td>{{ r.original_filename }}</td>
+    <td>{{ r.movement_category or '-' }}</td><td>{{ r.detected_movement or '-' }}</td>
+    <td>{{ r.performance_result or '-' }}</td>
+    <td>{% if r.reaction_time_ms %}{{ r.reaction_time_ms }} ms <span class="muted small">({{ r.reaction_time_source }})</span>{% elif r.status=='completed' %}<span class="muted">Unavailable</span>{% else %}-{% endif %}</td>
+    <td>{% if r.status=='completed' %}<span class="chip ok">completed</span>{% elif r.status=='failed' %}<span class="chip bad" title="{{ r.error_message }}">failed</span>{% else %}<span class="chip neutral">{{ r.status }}</span>{% endif %}</td>
+    <td class="row">
+      <a class="btn small ghost" href="{{ url_for('results', aid=r.id) }}">Open</a>
+      <form method="post" action="{{ url_for('delete', aid=r.id) }}" onsubmit="return confirm('Delete this analysis?')"><button class="btn small danger" type="submit">Delete</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

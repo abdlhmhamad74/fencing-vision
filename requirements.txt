@@ -1,0 +1,9 @@
+# Python 3.9 - 3.12 (64-bit). Tested with 3.12.
+Flask==3.0.3
+numpy==1.26.4
+opencv-python==4.10.0.84
+mediapipe==0.10.14
+scikit-learn==1.5.2
+joblib==1.4.2
+# only needed for training (confusion-matrix image)
+matplotlib>=3.8

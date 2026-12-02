@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Processing - Fencing Vision{% endblock %}
+{% block content %}
+<h1>Analyzing your video</h1>
+<p class="muted">{{ filename }}</p>
+<div class="panel">
+  <div class="row" style="justify-content:space-between"><strong id="stagename">Waiting to start...</strong><span id="pct" class="muted">0%</span></div>
+  <div class="progress" style="margin-top:.6rem" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div id="fill"></div></div>
+  <ul class="stagelist" id="stages">{% for s in stages %}<li data-stage="{{ s }}">{{ s }}</li>{% endfor %}</ul>
+  <p class="small muted" style="margin-bottom:0">Progress shows real work: frames of the video that have been read and analysed. Long videos take longer.</p>
+</div>
+<div id="fail" class="alert error" style="display:none;margin-top:1rem" role="alert"></div>
+{% endblock %}
+{% block scripts %}<script>window.FV={aid:{{ aid }},stages:{{ stages|tojson }},results:"{{ url_for('results', aid=aid) }}"};</script><script src="{{ url_for('static', filename='js/processing.js') }}"></script>{% endblock %}

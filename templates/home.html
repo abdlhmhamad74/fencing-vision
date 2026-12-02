@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Fencing Vision</h1>
+  <p>Upload a foil fencing video and get a body-pose analysis of the footwork: what movement was performed, whether it matches a reference technique, and how quickly the fencer reacted.</p>
+  <p><a class="btn" href="{{ url_for('upload') }}">Start Analysis</a></p>
+</section>
+<h2>How the analysis works</h2>
+<ol class="steps">
+  {% for s in stages %}<li>{{ s }}</li>{% endfor %}
+</ol>
+<div class="grid3" style="margin-top:1.6rem">
+  <div class="panel"><h3>Movement</h3><p class="small muted">Advance, retreat and lunge/attack are recognised from body motion and joint angles. Parry needs blade tracking and is not supported.</p></div>
+  <div class="panel"><h3>Performance</h3><p class="small muted">Measured angles are compared with editable reference ranges. The answer is Correct, Needs Improvement or Unable to Evaluate.</p></div>
+  <div class="panel"><h3>Reaction time</h3><p class="small muted">Mark the opponent's action and the fencer's response on the video, or let the experimental detector try. If neither works, it says so.</p></div>
+</div>
+<p class="muted small" style="margin-top:1.6rem">Best results: one fencer, whole body in frame, filmed from the side with a still camera.</p>
+{% endblock %}

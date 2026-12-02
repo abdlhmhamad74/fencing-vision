@@ -1,0 +1,10 @@
+{
+  "wpn_elbow_max_min": 134.1,
+  "rear_knee_max_min": 159.9,
+  "ankle_sep_gain_min": 0.36,
+  "lead_knee_min_max": 153.5,
+  "derived_from": "MFAD, all 927 attack sequences, 10th/90th percentile",
+  "min_conditions_met": 3,
+  "recall_on_mfad_attacks": 0.943,
+  "note": "False-positive rate on non-attack footwork is NOT measured (no such data in MFAD)."
+}

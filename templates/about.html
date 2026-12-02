@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About - Fencing Vision{% endblock %}
+{% block content %}
+<h1>About this project</h1>
+<p class="muted">What the system does, what it was trained on, and where it is limited.</p>
+
+<h2>Honest limits</h2>
+<div class="panel"><ul class="clean">
+  <li>Pose comes from MediaPipe (single person, 2D video). Best with a side view, a still camera and one fencer in frame.</li>
+  <li>Advance, retreat and lunge/attack are recognised with motion + joint-angle rules. <strong>Parry is not recognised</strong>: it is a blade action that body pose alone cannot show.</li>
+  <li>Offensive/Defensive is only decided when there is evidence (an attacking action, or a retreat after a marked opponent action). Footwork alone is shown as "Uncertain".</li>
+  <li>The attack-type model was trained on <em>Kinect skeletons</em> and is applied to <em>MediaPipe skeletons</em>. This transfer was not validated on real fencing video, so its output is indicative only.</li>
+  <li>Reference ranges and reaction times are preliminary educational estimates, not referee decisions.</li>
+</ul></div>
+
+<h2>Attack-type model (trained on MFAD)</h2>
+<div class="panel">
+{% if metrics %}
+  <p>Classifies an attack as <em>lunge</em>, <em>one-step forward lunge</em> or <em>fleche</em>. Selected model: <strong>{{ metrics.selected_model.replace('_',' ') }}</strong>.
+     Evaluated on {{ metrics.split.test_fencers|length }} fencers never seen in training (fencer-wise split, no frame or sample leakage).</p>
+  <div class="grid2">
+    <div><table>
+      <tr><th>Measure (unseen fencers)</th><th>Model</th><th>Majority baseline</th></tr>
+      <tr><td>Accuracy</td><td>{{ '%.1f'|format(metrics.test.accuracy*100) }}%</td><td>{{ '%.1f'|format(metrics.test_majority_baseline.accuracy*100) }}%</td></tr>
+      <tr><td>Precision (macro)</td><td>{{ '%.2f'|format(metrics.test.precision_macro) }}</td><td>{{ '%.2f'|format(metrics.test_majority_baseline.precision_macro) }}</td></tr>
+      <tr><td>Recall (macro)</td><td>{{ '%.2f'|format(metrics.test.recall_macro) }}</td><td>{{ '%.2f'|format(metrics.test_majority_baseline.recall_macro) }}</td></tr>
+      <tr><td>F1 (macro)</td><td>{{ '%.2f'|format(metrics.test.f1_macro) }}</td><td>{{ '%.2f'|format(metrics.test_majority_baseline.f1_macro) }}</td></tr>
+    </table>
+    <p class="small muted">5-fold leave-fencers-out macro-F1: {{ '%.2f'|format(metrics.cv_macro_f1_mean) }} &plusmn; {{ '%.2f'|format(metrics.cv_macro_f1_std) }}. Fleche is recognised well; lunge and one-step lunge are often confused.</p></div>
+    <div><img src="{{ url_for('media_model', name='confusion_matrix.png') }}" alt="Confusion matrix" style="width:100%;border-radius:8px"></div>
+  </div>
+{% else %}
+  <p class="muted">No trained model found. Run <code>python datasets/download_mfad.py</code>, then <code>python -m training.prepare_data</code> and <code>python -m training.train_model</code>. The website still works without it (attack type is then not shown).</p>
+{% endif %}
+</div>
+
+{% if gate %}
+<h2>Attack gate</h2>
+<div class="panel"><p class="small">A movement counts as attack-like when at least {{ gate.min_conditions_met }} of 4 conditions hold: weapon elbow &ge; {{ gate.wpn_elbow_max_min }}&deg;, rear knee &ge; {{ gate.rear_knee_max_min }}&deg;, foot separation gain &ge; {{ gate.ankle_sep_gain_min }} torso-lengths, front knee &le; {{ gate.lead_knee_min_max }}&deg;. Thresholds come from MFAD attacks ({{ (gate.recall_on_mfad_attacks*100)|round|int }}% of MFAD attacks pass). {{ gate.note }}</p></div>
+{% endif %}
+<p style="margin-top:1.4rem"><a class="btn ghost" href="{{ url_for('rules') }}">Reference rules</a></p>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Results #{{ row.id }} - Fencing Vision{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <div><h1 style="margin-bottom:0">Results</h1><p class="muted small">Analysis #{{ row.id }} &middot; {{ row.original_filename }} &middot; {{ row.created_at }}</p></div>
+  <a class="btn ghost small" href="{{ url_for('history') }}">All analyses</a>
+</div>
+
+{% for n in r.notes %}<div class="alert warn">{{ n }}</div>{% endfor %}
+
+<div class="grid2">
+  <div>
+    <video id="vid" controls preload="metadata" src="{{ url_for('media_video', aid=row.id) }}"></video>
+    <p class="small muted">If the video does not play, your browser may not support its codec. The analysis itself is unaffected.</p>
+  </div>
+  <div class="panel">
+    {% set cat = r.category.label %}
+    <p class="muted small" style="margin:0">Movement category</p>
+    <p class="kpi"><span id="catchip" class="chip {{ 'gold' if cat in ('Offensive','Defensive') else 'neutral' }}">{{ cat }}</span></p>
+    <p class="small muted" id="catwhy">{{ r.category.reason }}</p>
+    <p class="muted small" style="margin:.8rem 0 0">Detected movement</p>
+    <p class="kpi">{{ r.movement.primary }}</p>
+    {% set p = r.performance.result %}
+    <p class="muted small" style="margin:.8rem 0 0">Performance assessment</p>
+    <p class="kpi"><span class="chip {{ 'ok' if p=='Correct' else ('warn' if p=='Needs Improvement' else 'neutral') }}">{{ p }}</span></p>
+    <p class="muted small" style="margin:.8rem 0 0">Reaction time</p>
+    <p class="kpi" id="rxbig">
+      {% if r.reaction.ms %}{{ r.reaction.ms }} <small>ms &middot; {{ 'manually marked' if r.reaction.status=='manual' else 'automatically detected (experimental)' }}</small>
+      {% else %}<span class="muted" style="font-size:1.1rem">Reaction Time Unavailable</span>{% endif %}
+    </p>
+    {% if not r.reaction.ms and r.reaction.reason %}<p class="small muted" id="rxwhy">{{ r.reaction.reason }}</p>{% endif %}
+  </div>
+</div>
+
+<h2>Performance details</h2>
+<div class="panel">
+  {% if r.performance.criteria %}
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Check</th><th>Measured</th><th>Reference range</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for c in r.performance.criteria %}
+      <tr><td>{{ c.label }}</td>
+        <td>{% if c.value is not none %}{{ '%.2f'|format(c.value) if c.unit=='torso lengths' else '%.0f'|format(c.value) }} {{ c.unit }}{% else %}-{% endif %}</td>
+        <td class="muted">{% if c.min is not none and c.max is not none %}{{ c.min }} - {{ c.max }}{% elif c.min is not none %}at least {{ c.min }}{% elif c.max is not none %}at most {{ c.max }}{% else %}-{% endif %}</td>
+        <td>{% if c.status=='ok' %}<span class="chip ok">within range</span>{% elif c.status in ('low','high') %}<span class="chip warn">{{ 'below range' if c.status=='low' else 'above range' }}</span>{% else %}<span class="chip neutral">not measured</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endif %}
+  <ul class="clean">{% for m in r.performance.messages %}<li>{{ m }}</li>{% endfor %}</ul>
+  {% if r.performance.source %}<p class="small muted">Reference source: {{ r.performance.source }}</p>{% endif %}
+  <div class="disclaimer">{{ r.performance.disclaimer or 'Preliminary educational criteria, not official foil rules or referee decisions.' }}
+    <a href="{{ url_for('rules') }}">View / edit reference rules</a></div>
+</div>
+
+<div class="grid2">
+  <div><h2>Joint-angle and movement observations</h2>
+    <div class="panel"><ul class="clean">{% for o in r.observations %}<li>{{ o }}</li>{% endfor %}</ul></div></div>
+  <div><h2>Improvement suggestions</h2>
+    <div class="panel"><ul class="clean">{% for s in r.suggestions %}<li>{{ s }}</li>{% else %}<li class="muted">None.</li>{% endfor %}</ul></div></div>
+</div>
+
+<h2>Movement timeline</h2>
+<div class="panel">
+  <canvas id="chart" aria-label="Body position, front knee angle and weapon elbow angle over time"></canvas>
+  <div class="legend" id="legend"></div>
+  {% if r.movement.segments %}
+  <div style="overflow-x:auto;margin-top:.8rem"><table>
+    <thead><tr><th>Time</th><th>Movement</th><th>Travel (torso lengths)</th><th>Attack type (model)</th></tr></thead><tbody>
+    {% for s in r.movement.segments %}
+    <tr><td>{{ s.start_s }}s - {{ s.end_s }}s</td><td>{{ s.movement }}</td><td>{{ '%+.2f'|format(s.net_travel) }}</td>
+      <td>{% if s.attack_type %}{{ s.attack_type.name }} <span class="muted small">({{ (s.attack_type.confidence*100)|round|int }}%)</span>{% else %}-{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted small">No movement segments were detected.</p>{% endif %}
+</div>
+
+{% if r.keyframes %}
+<h2>Detected pose landmarks</h2>
+<div class="frames">
+  {% for k in r.keyframes %}<figure style="margin:0"><img loading="lazy" src="{{ url_for('media_frame', aid=row.id, name=k.file) }}" alt="Annotated frame"><figcaption>{{ k.caption }}</figcaption></figure>{% endfor %}
+</div>
+{% endif %}
+
+<h2>Reaction time</h2>
+<div class="panel">
+  <p class="small muted" style="margin-top:0">Reaction time = player's response start - opponent's action start. Play the video, pause on the exact frame, then mark each moment.</p>
+  <div class="row">
+    <button class="btn small ghost" type="button" id="mt">Mark opponent action</button><input type="number" step="0.001" id="tin" placeholder="seconds" aria-label="Trigger time in seconds">
+    <button class="btn small ghost" type="button" id="mr">Mark player response</button><input type="number" step="0.001" id="rin" placeholder="seconds" aria-label="Response time in seconds">
+    <button class="btn small" type="button" id="calc">Calculate</button>
+  </div>
+  <p id="rxmsg" class="small" style="margin-bottom:0"></p>
+  <p class="small muted">Status: automatically detected (experimental, uses motion in front of the player), manually marked, or unavailable.</p>
+</div>
+
+<p class="small muted" style="margin-top:1.4rem">Pose: {{ r.pose.coverage|pct }} of frames tracked ({{ r.pose.quality }}) &middot; facing {{ r.facing.direction }} ({{ r.facing.source }}) &middot; {{ r.video.frames_analyzed }} frames analysed at {{ r.video.analysis_fps }} FPS.</p>
+{% endblock %}
+{% block scripts %}<script>window.FV={aid:{{ row.id }},chart:{{ r.chart|tojson }}};</script><script src="{{ url_for('static', filename='js/results.js') }}"></script>{% endblock %}
